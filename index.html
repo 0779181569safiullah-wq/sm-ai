@@ -157,7 +157,7 @@
       </button>
 
       <div class="answer" id="answer">
-        <div class="answer-title">ستاسې پوښتنه:</div>
+        <div class="answer-title">ستاسې ځواب:</div>
         <div id="answerText">دلته به ستاسې ځواب ښکاره شي.</div>
       </div>
 
@@ -168,7 +168,6 @@
     </div>
 
   </div>
-
 
   <script>
     async function sendQuestion() {
@@ -204,12 +203,13 @@
           throw new Error(data.error || "یوه ستونزه رامنځته شوه.");
         }
 
-        answerText.textContent = data.answer || "ځواب ترلاسه نه شو.";
+        answerText.textContent =
+          data.answer || "ځواب ترلاسه نه شو.";
 
       } catch (error) {
 
         answerText.textContent =
-          "بخښنه غواړم، د ځواب ترلاسه کولو پر مهال ستونزه رامنځته شوه.";
+          "خطا: " + error.message;
 
         console.error(error);
 
