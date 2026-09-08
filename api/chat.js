@@ -22,16 +22,26 @@ export default async function handler(req, res) {
       });
     }
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    // ۱. دلته مو رسمي انډپاینټ (v1/chat/completions) ته بدل کړ
+    const response = await fetch("https://openai.com", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
+      // ۲. د باډي سټرکچر د رسمي سټنډرډ سره سم شو
       body: JSON.stringify({
-        model: "gpt-5.6-luna",
-        instructions: "ته SM AI یې. له کارونکي سره په پښتو کې ساده، دوستانه او ګټور ځوابونه ورکوه.",
-        input: question
+        model: "gpt-4o", // دلته مو نوی او رسمي ماډل وکاراوه
+        messages: [
+          { 
+            role: "system", 
+            content: "ته SM AI یې. له کارونکي سره په پښتو کې ساده، دوستانه او ګټور ځوابونه ورکوه." 
+          },
+          { 
+            role: "user", 
+            content: question 
+          }
+        ]
       })
     });
 
@@ -43,9 +53,10 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({
-      answer: data.output_text || "بخښنه، ځواب ترلاسه نه شو."
-    });
+    // ۳. د ځواب د راخیستلو طریقه هم د نوې ډېټا مطابق شوه
+    const answer = data.choices?.[0]?.message?.content || "بخښنه، ځواب ترلاسه نه شو.";
+
+    return res.status(200).json({ answer });
 
   } catch (error) {
     return res.status(500).json({
