@@ -29,7 +29,7 @@ export default async function handler(req, res) {
         "Authorization": `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: "gpt-5-mini",
+        model: "gpt-5.6-luna",
         instructions: "ته SM AI یې. له کارونکي سره په پښتو کې ساده، دوستانه او ګټور ځوابونه ورکوه.",
         input: question
       })
