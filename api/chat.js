@@ -30,39 +30,27 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-5-mini",
-        input: [
-          {
-            role: "system",
-            content:
-              "ته SM AI یې. له کاروونکي سره په پښتو کې واضح، دوستانه او ګټور ځوابونه ورکوه."
-          },
-          {
-            role: "user",
-            content: question
-          }
-        ]
+        instructions: "ته SM AI یې. له کارونکي سره په پښتو کې ساده، دوستانه او ګټور ځوابونه ورکوه.",
+        input: question
       })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("OpenAI error:", data);
-
       return res.status(response.status).json({
-        error: data.error?.message || "د AI سره د اړیکې ستونزه رامنځته شوه"
+        error: data?.error?.message || "OpenAI API error"
       });
     }
 
     return res.status(200).json({
-      answer: data.output_text || "ځواب ترلاسه نه شو."
+      answer: data.output_text || "بخښنه، ځواب ترلاسه نه شو."
     });
 
   } catch (error) {
-    console.error("Server error:", error);
-
     return res.status(500).json({
-      error: "د سرور په برخه کې ستونزه رامنځته شوه"
+      error: "د سرور ستونزه رامنځته شوه",
+      details: error.message
     });
   }
 }
