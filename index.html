@@ -1,1 +1,203 @@
+<!DOCTYPE html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM AI Video Maker</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#090d19;
+ color:white;
+}
+header{
+ padding:20px;
+ text-align:center;
+ background:#111a30;
+ border-bottom:1px solid #263653;
+}
+.logo{
+ font-size:27px;
+ font-weight:bold;
+ color:#55d6ff;
+}
+header p{color:#aab7d0}
+.container{
+ max-width:650px;
+ margin:30px auto;
+ padding:20px;
+}
+.card{
+ background:#131d32;
+ padding:22px;
+ border-radius:18px;
+ border:1px solid #283957;
+}
+h2{color:#55d6ff}
+label{
+ display:block;
+ margin:18px 0 8px;
+}
+textarea,select{
+ width:100%;
+ padding:14px;
+ border-radius:10px;
+ border:1px solid #344563;
+ background:#0b1426;
+ color:white;
+ font-size:16px;
+}
+textarea{height:120px;resize:vertical}
+.upload{
+ display:block;
+ padding:25px;
+ text-align:center;
+ border:2px dashed #55d6ff;
+ border-radius:12px;
+ margin-top:12px;
+ cursor:pointer;
+}
+button{
+ width:100%;
+ padding:16px;
+ margin-top:22px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(90deg,#167bff,#25d6d0);
+ color:white;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+#preview{
+ width:100%;
+ margin-top:15px;
+ border-radius:12px;
+ display:none;
+}
+#result{
+ margin-top:20px;
+ text-align:center;
+}
+video{width:100%;border-radius:12px}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8998b3;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🚀 SM AI VIDEO MAKER</div>
+ <p>خپل خیالونه په ویډیو بدل کړئ</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>🎬 AI Video Generator</h2>
+
+<label>د ویډیو تشریح ولیکئ:</label>
+<textarea id="prompt" placeholder="Describe your video..."></textarea>
+
+<label>د ویډیو کیفیت:</label>
+<select id="quality">
+<option value="720p">720p HD</option>
+<option value="1080p">1080p Full HD</option>
+</select>
+
+<label>د ویډیو اندازه:</label>
+<select id="ratio">
+<option value="16:9">16:9 Landscape</option>
+<option value="9:16">9:16 TikTok</option>
+<option value="1:1">1:1 Square</option>
+</select>
+
+<label>📷 عکس پورته کړئ (اختیاري):</label>
+<label class="upload">
+خپل عکس انتخاب کړئ
+<input type="file" id="image" accept="image/*" hidden>
+</label>
+
+<img id="preview">
+
+<button id="generate">✨ ویډیو جوړه کړئ</button>
+
+<div id="result"></div>
+
+</div>
+</div>
+
+<footer>
+© 2026 SM AI VIDEO MAKER
+</footer>
+
+<script>
+const imageInput=document.getElementById("image");
+const preview=document.getElementById("preview");
+const result=document.getElementById("result");
+const button=document.getElementById("generate");
+
+imageInput.addEventListener("change",()=>{
+ const file=imageInput.files[0];
+ if(file){
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+ }
+});
+
+button.addEventListener("click",async()=>{
+ const prompt=document.getElementById("prompt").value.trim();
+
+ if(!prompt){
+ alert("مهرباني وکړئ د ویډیو تشریح ولیکئ!");
+ return;
+ }
+
+ button.disabled=true;
+ result.innerHTML="⏳ د ویډیو سیستم سره اړیکه نیول کېږي...";
+
+ try{
+ const form=new FormData();
+ form.append("prompt",prompt);
+ form.append("quality",document.getElementById("quality").value);
+ form.append("ratio",document.getElementById("ratio").value);
+
+ if(imageInput.files[0]){
+ form.append("image",imageInput.files[0]);
+ }
+
+ const response=await fetch("/api/generate",{
+ method:"POST",
+ body:form
+ });
+
+ const data=await response.json();
+
+ if(!response.ok) throw new Error(data.error || "Generation failed");
+
+ if(data.videoUrl){
+ result.innerHTML=`<h3>ستاسې ویډیو چمتو ده!</h3>
+ <video controls src="${data.videoUrl}"></video>
+ <a href="${data.videoUrl}" download>ویډیو ډاونلوډ کړئ</a>`;
+ }else{
+ throw new Error("د ویډیو لینک ترلاسه نه شو");
+ }
+
+ }catch(error){
+ result.innerHTML="⚠️ "+error.message;
+ }finally{
+ button.disabled=false;
+ }
+});
+</script>
+
+</body>
+</html>
